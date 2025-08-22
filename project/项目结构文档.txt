@@ -1,0 +1,76 @@
+一、项目目录
+Project 
+├── backend/
+│   ├── app/
+│   │   ├── models/             # Django ORM模型，对应MySQL中的数据表
+│   │   ├── views/              # 视图逻辑，响应前端请求
+│   │   ├── serializers/        # 序列化模块，用于对象与JSON转换
+│   │   ├── urls.py             # 模块路由配置
+│   │   ├── tasks/              # 调度算法执行逻辑（封装input.py、rules_schedule.py等）
+│   ├── backend/
+│   │   ├── settings.py         # 配置文件（MySQL连接、跨域、静态文件等）
+│   │   ├── urls.py             # 全局路由
+│   ├── media/                  # 上传的Excel等调度输入文件
+│   └── manage.py
+├── requirements.txt
+
+
+二、模块功能说明
+
+1. models/ 数据模型
+使用 Django ORM 映射你的数据结构：
+
+MoldPosition 模型：胎位信息
+
+Segment 模型：分段信息
+
+SchedulingResult 模型：存储调度结果
+
+UploadedFile 模型：上传的Excel文件记录
+
+2. tasks/algorithm_service.py
+封装你现有的调度逻辑作为服务函数，例如：
+
+def run_segment_scheduling(mold_file, segment_file, init_pos_file=None):
+    from input import input_info
+    from rules_schedule import SchedulingSystem
+    
+    segments, molds, earliest_time = input_info(mold_file, segment_file, init_pos_file)
+    scheduler = SchedulingSystem(segments, molds)
+    scheduler.schedule_segments()
+    results = scheduler.export_results()
+    return results
+这个函数会在视图中被调用，完成调度计算。
+
+3. views/api.py
+提供 RESTful API 接口，供前端调用：
+
+@api_view(['POST'])
+def schedule_segments(request):
+    """
+    接收Excel文件并运行调度算法
+    """
+    mold_file = request.FILES['mold']
+    segment_file = request.FILES['segment']
+    init_pos_file = request.FILES.get('init_position', None)
+    
+    result = run_segment_scheduling(mold_file, segment_file, init_pos_file)
+    return Response(result)
+
+三、前端 Vue 的接口对接设计
+
+上传接口（POST /api/schedule/）
+参数：
+
+mold: 胎位信息 Excel 文件
+
+segment: 分段信息 Excel 文件
+
+Berth: 胎位信息
+
+返回：
+
+JSON 格式的调度结果表，包括：分段编号、胎位编号、上胎时间、下胎时间、是否延期等
+
+查询接口（GET /api/schedule/history/）
+查询所有调度记录和导出的 Excel 路径等

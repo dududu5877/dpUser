@@ -1,0 +1,63 @@
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'db_admin2',
+        'USER': 'root',
+        'PASSWORD': '123456',
+        'HOST': 'localhost',
+        'PORT': '3306'
+    }
+}
+
+小尺寸分段信息
+CREATE TABLE Small_Segment_Info (
+    id INT PRIMARY KEY,
+    ship_number VARCHAR(20),
+    segment_number INT,
+    segment_type VARCHAR(10),
+    length FLOAT,
+    width FLOAT,
+    weight FLOAT,
+    launch_date DATE,
+    start_date_earliest DATE,
+    start_date_latest DATE,
+    cycle_days INT,
+    output FLOAT,
+    is_combined TINYINT,
+    combined_segment VARCHAR(50)
+);
+
+胎位信息
+CREATE TABLE Berth_Info (
+    id INT PRIMARY KEY,
+    region_level1 VARCHAR(50),
+    region_level2 VARCHAR(50),
+    berth_code VARCHAR(50),
+    berth_desc VARCHAR(100),
+    size VARCHAR(20),
+    lifting_capacity INT,
+    height_limit FLOAT,
+    labor_team VARCHAR(20),
+    assigned_segment INT,
+    segment_type VARCHAR(20),
+    property VARCHAR(20),
+    extra_col VARCHAR(100)
+);
+
+分段信息表
+CREATE TABLE Segments (
+    id INT PRIMARY KEY,
+    ship_number VARCHAR(20),
+    segment_number INT,
+    segment_type VARCHAR(10),
+    length INT,
+    width INT,
+    weight FLOAT,
+    launch_date DATE,
+    start_date_earliest DATE,
+    start_date_latest DATE,
+    cycle_days INT,
+    output FLOAT,
+    is_combined TINYINT,      -- 可用 0/1 表示否/是
+    combined_segment VARCHAR(50)
+);
